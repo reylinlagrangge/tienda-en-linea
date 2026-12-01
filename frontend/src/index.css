@@ -1,0 +1,99 @@
+:root {
+  --fondo: #f6f7f3;
+  --superficie: #ffffff;
+  --texto: #16262e;
+  --suave: #5f6f76;
+  --borde: #e2e6e0;
+  --primario: #16262e;
+  --texto-primario: #ffffff;
+  --acento: #e8704a;
+  --error: #c0392b;
+  --error-fondo: #fdecea;
+  --error-borde: #f5c6c0;
+  color-scheme: light;
+}
+
+:root[data-tema='oscuro'] {
+  --fondo: #0f1a1f;
+  --superficie: #17262d;
+  --texto: #eef2f0;
+  --suave: #9fb0b6;
+  --borde: #2a3d45;
+  --primario: #eef2f0;
+  --texto-primario: #16262e;
+  --acento: #ff8a63;
+  --error: #ff8a7a;
+  --error-fondo: #3a1f1c;
+  --error-borde: #6b2f29;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+  transition: background 0.2s, color 0.2s;
+}
+
+a { color: inherit; }
+
+.contenedor { max-width: 1100px; margin: 0 auto; padding: 32px 20px; }
+
+/* Barra de navegación */
+.navbar { background: var(--superficie); border-bottom: 1px solid var(--borde); }
+.navbar-interior {
+  max-width: 1100px; margin: 0 auto; padding: 14px 20px;
+  display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
+}
+.logo { font-size: 22px; font-weight: 700; text-decoration: none; }
+.logo span { color: var(--acento); }
+.navbar-links { display: flex; gap: 18px; flex: 1; }
+.navbar-links a { text-decoration: none; color: var(--suave); font-weight: 500; }
+.navbar-links a.active { color: var(--texto); }
+.navbar-sesion { display: flex; align-items: center; gap: 10px; }
+.saludo { color: var(--suave); font-size: 14px; }
+
+/* Botón de modo claro/oscuro */
+.btn-tema {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 10px; cursor: pointer;
+  background: var(--superficie); color: var(--texto); border: 1px solid var(--borde);
+}
+.btn-tema:hover { border-color: var(--acento); color: var(--acento); }
+
+/* Botones */
+.btn {
+  display: inline-block; background: var(--primario); color: var(--texto-primario);
+  border: 1px solid var(--primario); padding: 9px 16px; border-radius: 10px;
+  font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none;
+}
+.btn:hover { opacity: 0.9; }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-claro { background: var(--superficie); color: var(--texto); border-color: var(--borde); }
+.btn-bloque { width: 100%; padding: 12px; font-size: 15px; }
+
+/* Formularios de login y registro */
+.tarjeta-auth {
+  max-width: 420px; margin: 40px auto; background: var(--superficie);
+  border: 1px solid var(--borde); border-radius: 16px; padding: 32px;
+}
+.tarjeta-auth h1 { margin: 0 0 6px; font-size: 26px; }
+.subtitulo { margin: 0 0 24px; color: var(--suave); }
+.campo { margin-bottom: 16px; }
+.campo label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.campo input {
+  width: 100%; padding: 11px 12px; border: 1px solid var(--borde);
+  border-radius: 10px; font-size: 15px; background: var(--fondo); color: var(--texto);
+}
+.campo input:focus { outline: 2px solid var(--acento); outline-offset: 1px; }
+.campo.con-error input { border-color: var(--error); }
+.error-campo { color: var(--error); font-size: 13px; margin: 6px 0 0; }
+.alerta-error {
+  background: var(--error-fondo); color: var(--error); border: 1px solid var(--error-borde);
+  padding: 10px 12px; border-radius: 10px; font-size: 14px; margin-bottom: 16px;
+}
+.pie-auth { margin: 20px 0 0; text-align: center; font-size: 14px; color: var(--suave); }
+.pie-auth a { color: var(--texto); font-weight: 600; }
