@@ -3,6 +3,8 @@ import Navbar from './components/Navbar'
 import RutaProtegida from './components/RutaProtegida'
 import Login from './pages/Login'
 import Registro from './pages/Registro'
+import Catalogo from './pages/Catalogo'
+import ProductoDetalle from './pages/ProductoDetalle'
 
 // Marcador temporal: cada compañero lo reemplaza por su pantalla real
 const Pendiente = ({ titulo }) => (
@@ -18,7 +20,8 @@ export default function App() {
       <Navbar />
       <main className="contenedor">
         <Routes>
-          <Route path="/" element={<Pendiente titulo="Catálogo" />} />
+          <Route path="/" element={<Catalogo />} />
+          <Route path="/productos/:id" element={<ProductoDetalle />} />
           <Route path="/login" element={<Login />} />
           <Route path="/registro" element={<Registro />} />
 
