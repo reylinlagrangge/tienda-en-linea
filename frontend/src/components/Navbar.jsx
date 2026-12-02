@@ -1,9 +1,11 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { useCarrito } from '../context/CarritoContext'
 import BotonTema from './BotonTema'
 
 export default function Navbar() {
   const { usuario, estaLogueado, esAdmin, logout } = useAuth()
+  const { abrirCarrito } = useCarrito()
   const navigate = useNavigate()
 
   const salir = () => {
@@ -27,6 +29,9 @@ export default function Navbar() {
           {estaLogueado ? (
             <>
               <span className="saludo">Hola, {usuario.nombre}</span>
+              <button type="button" className="btn btn-claro" onClick={abrirCarrito}>
+                Carrito
+              </button>
               <button className="btn btn-claro" onClick={salir}>Cerrar sesión</button>
             </>
           ) : (
