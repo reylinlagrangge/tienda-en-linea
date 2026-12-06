@@ -5,6 +5,12 @@ const CarritoContext = createContext(null);
 
 const STORAGE_KEY = "stackshop_carrito";
 
+const limiteDe = (producto) => {
+    const stock = Number(producto.stock);
+    return Number.isFinite(stock) ? Math.max(0, stock) : Infinity;
+};
+const topeDe = (item) => (item.stock == null ? Infinity : item.stock);
+
 export function CarritoProvider({ children }) {
     const [items, setItems] = useState(() => {
         try {
@@ -40,18 +46,18 @@ export function CarritoProvider({ children }) {
     const agregarAlCarrito = (producto, cantidad = 1) => {
         const idProducto = producto._id || producto.id;
         const cantidadSumar = Math.max(1, Number(cantidad) || 1);
+        const limite = limiteDe(producto);
+        if (limite <= 0) return;
+        const stock = Number.isFinite(limite) ? limite : null;
 
         setErrorPedido("");
         setItems((prev) => {
-            const indiceExistente = prev.findIndex(
-                (entry) => (entry.productoId || entry.id) === idProducto
-            );
-
-            if (indiceExistente > -1) {
-                return prev.map((entry, idx) =>
-                    idx === indiceExistente
-                        ? { ...entry, cantidad: entry.cantidad + cantidadSumar }
-                        : entry
+            const existe = prev.some((e) => (e.productoId || e.id) === idProducto);
+            if (existe) {
+                return prev.map((e) =>
+                    (e.productoId || e.id) === idProducto
+                        ? { ...e, stock, cantidad: Math.min(e.cantidad + cantidadSumar, limite) }
+                        : e
                 );
             }
 
@@ -63,7 +69,8 @@ export function CarritoProvider({ children }) {
                     nombre: producto.nombre || producto.titulo || "Producto",
                     precio: Number(producto.precio) || 0,
                     imagen: producto.imagen || "",
-                    cantidad: cantidadSumar,
+                    stock,
+                    cantidad: Math.min(cantidadSumar, limite),
                 },
             ];
         });
@@ -78,11 +85,14 @@ export function CarritoProvider({ children }) {
         setItems((prev) =>
             prev.map((entry) =>
                 (entry.productoId || entry.id) === idProducto
-                    ? { ...entry, cantidad: nuevaCantidad }
+                    ? { ...entry, cantidad: Math.min(nuevaCantidad, topeDe(entry)) }
                     : entry
             )
         );
     };
+
+    const cantidadDe = (idProducto) =>
+        items.find((entry) => (entry.productoId || entry.id) === idProducto)?.cantidad || 0;
 
     const eliminarDelCarrito = (idProducto) => {
         setItems((prev) =>
@@ -142,6 +152,7 @@ export function CarritoProvider({ children }) {
         cerrarCarrito,
         agregarAlCarrito,
         cambiarCantidad,
+        cantidadDe,
         eliminarDelCarrito,
         vaciarCarrito,
         realizarPedido,

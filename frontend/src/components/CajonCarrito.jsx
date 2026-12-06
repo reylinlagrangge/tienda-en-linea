@@ -1,5 +1,9 @@
 import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { useCarrito } from "../context/CarritoContext";
+import { useAuth } from "../context/AuthContext";
+import { urlImagen } from "../api";
+import Icono from "./Iconos";
 
 function formatearTotal(monto) {
     return `${Number(monto || 0).toFixed(2).replace(".", ",")} $`;
@@ -12,11 +16,15 @@ export default function CajonCarrito() {
         enviandoPedido,
         errorPedido,
         totalMonto,
+        totalCantidad,
         cerrarCarrito,
         cambiarCantidad,
         eliminarDelCarrito,
+        vaciarCarrito,
         realizarPedido,
     } = useCarrito();
+    const { estaLogueado } = useAuth();
+    const navigate = useNavigate();
 
     useEffect(() => {
         if (!carritoAbierto) return;
@@ -31,6 +39,15 @@ export default function CajonCarrito() {
 
     const carritoVacio = items.length === 0;
 
+    const pedir = () => {
+        if (!estaLogueado) {
+            cerrarCarrito();
+            navigate("/login");
+            return;
+        }
+        realizarPedido();
+    };
+
     return (
         <div
             className="carrito-overlay"
@@ -43,13 +60,8 @@ export default function CajonCarrito() {
         >
             <aside className="carrito-cajon">
                 <div className="carrito-cabecera">
-                    <h2>Tu carrito</h2>
-                    <button
-                        type="button"
-                        onClick={cerrarCarrito}
-                        aria-label="Cerrar carrito"
-                        className="carrito-cerrar"
-                    >
+                    <h2>Tu carrito{totalCantidad > 0 && <span className="carrito-cuenta"> ({totalCantidad})</span>}</h2>
+                    <button type="button" onClick={cerrarCarrito} aria-label="Cerrar carrito" className="carrito-cerrar">
                         ✕
                     </button>
                 </div>
@@ -57,64 +69,57 @@ export default function CajonCarrito() {
                 <div className="carrito-cuerpo">
                     {carritoVacio ? (
                         <div className="carrito-vacio">
-                            <div className="carrito-vacio-icono" aria-hidden="true">
-                                <svg
-                                    width="22"
-                                    height="22"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="1.75"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                >
-                                    <circle cx="8" cy="21" r="1" />
-                                    <circle cx="19" cy="21" r="1" />
-                                    <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
-                                </svg>
-                            </div>
+                            <div className="carrito-vacio-icono"><Icono nombre="carrito" size={22} /></div>
                             <p>Tu carrito está vacío.</p>
                         </div>
                     ) : (
                         <ul className="carrito-lista">
                             {items.map((item) => {
                                 const itemId = item.productoId || item.id;
+                                const img = urlImagen(item.imagen);
+                                const enTope = item.stock != null && item.cantidad >= item.stock;
                                 return (
                                     <li key={itemId} className="carrito-item">
+                                        <div className="carrito-item-img">
+                                            {img && <img src={img} alt="" />}
+                                        </div>
                                         <div className="carrito-item-info">
                                             <p className="carrito-item-nombre">{item.nombre}</p>
                                             <p className="carrito-item-precio">
                                                 {formatearTotal(item.precio)} c/u
                                             </p>
+                                            <div className="carrito-controles">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => cambiarCantidad(itemId, item.cantidad - 1)}
+                                                    className="carrito-btn-cant"
+                                                    aria-label={`Disminuir cantidad de ${item.nombre}`}
+                                                >
+                                                    <Icono nombre="menos" size={14} />
+                                                </button>
+                                                <span className="carrito-cant">{item.cantidad}</span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => cambiarCantidad(itemId, item.cantidad + 1)}
+                                                    className="carrito-btn-cant"
+                                                    disabled={enTope}
+                                                    title={enTope ? "Alcanzaste el stock disponible" : undefined}
+                                                    aria-label={`Aumentar cantidad de ${item.nombre}`}
+                                                >
+                                                    <Icono nombre="mas" size={14} />
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => eliminarDelCarrito(itemId)}
+                                                    aria-label={`Quitar ${item.nombre}`}
+                                                    title="Quitar del carrito"
+                                                    className="carrito-btn-quitar"
+                                                >
+                                                    <Icono nombre="basura" size={16} />
+                                                </button>
+                                            </div>
                                         </div>
-
-                                        <div className="carrito-controles">
-                                            <button
-                                                type="button"
-                                                onClick={() => cambiarCantidad(itemId, item.cantidad - 1)}
-                                                className="carrito-btn-cant"
-                                                aria-label={`Disminuir cantidad de ${item.nombre}`}
-                                            >
-                                                -
-                                            </button>
-                                            <span className="carrito-cant">{item.cantidad}</span>
-                                            <button
-                                                type="button"
-                                                onClick={() => cambiarCantidad(itemId, item.cantidad + 1)}
-                                                className="carrito-btn-cant"
-                                                aria-label={`Aumentar cantidad de ${item.nombre}`}
-                                            >
-                                                +
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => eliminarDelCarrito(itemId)}
-                                                aria-label={`Eliminar ${item.nombre}`}
-                                                className="carrito-btn-quitar"
-                                            >
-                                                Quitar
-                                            </button>
-                                        </div>
+                                        <p className="carrito-item-subtotal">{formatearTotal(item.precio * item.cantidad)}</p>
                                     </li>
                                 );
                             })}
@@ -137,12 +142,20 @@ export default function CajonCarrito() {
                     <button
                         type="button"
                         disabled={carritoVacio || enviandoPedido}
-                        onClick={realizarPedido}
+                        onClick={pedir}
                         className="btn carrito-btn-pedido"
                     >
-                        <span>{enviandoPedido ? "Procesando..." : "Realizar pedido"}</span>
+                        <span>
+                            {enviandoPedido ? "Procesando..." : estaLogueado ? "Realizar pedido" : "Inicia sesión para pedir"}
+                        </span>
                         <span aria-hidden="true">→</span>
                     </button>
+
+                    {!carritoVacio && (
+                        <button type="button" className="carrito-vaciar" onClick={vaciarCarrito}>
+                            Vaciar carrito
+                        </button>
+                    )}
 
                     <p className="carrito-nota-demo">
                         Pedido de demostración, sin cobro ni envío real.

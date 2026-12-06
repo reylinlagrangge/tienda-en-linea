@@ -1,14 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { API_URL, peticion } from '../api'
-
-const obtenerUrlImagen = (imagen) => {
-  if (!imagen) return null
-  if (imagen.startsWith('http://') || imagen.startsWith('https://')) {
-    return imagen
-  }
-  return `${API_URL}/${imagen.replace(/^\/+/, '')}`
-}
+import { peticion, urlImagen as obtenerUrlImagen } from '../api'
+import ControlCarrito from '../components/ControlCarrito'
+import { useCarrito } from '../context/CarritoContext'
 
 const formatearPrecio = (precio) =>
   Number(precio || 0).toLocaleString('es-DO', {
@@ -18,6 +12,7 @@ const formatearPrecio = (precio) =>
 
 export default function ProductoDetalle() {
   const { id } = useParams()
+  const { abrirCarrito, cantidadDe } = useCarrito()
   const [producto, setProducto] = useState(null)
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
@@ -101,6 +96,10 @@ export default function ProductoDetalle() {
           </p>
 
           <div className="detalle-acciones">
+            <ControlCarrito producto={producto} />
+            {cantidadDe(producto._id) > 0 && (
+              <button type="button" className="btn btn-claro" onClick={abrirCarrito}>Ver carrito</button>
+            )}
             <Link to="/" className="btn btn-claro">
               Seguir viendo el catálogo
             </Link>

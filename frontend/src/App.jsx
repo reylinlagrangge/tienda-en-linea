@@ -7,14 +7,7 @@ import Registro from './pages/Registro'
 import Catalogo from './pages/Catalogo'
 import ProductoDetalle from './pages/ProductoDetalle'
 import MisPedidos from './pages/MisPedidos'
-
-// Marcador temporal: cada compañero lo reemplaza por su pantalla real
-const Pendiente = ({ titulo }) => (
-  <div>
-    <h1>{titulo}</h1>
-    <p>Pantalla pendiente.</p>
-  </div>
-)
+import Admin from './pages/Admin'
 
 export default function App() {
   return (
@@ -33,7 +26,7 @@ export default function App() {
           </Route>
 
           <Route element={<RutaProtegida roles={['admin']} />}>
-            <Route path="/admin" element={<Pendiente titulo="Panel de administración" />} />
+            <Route path="/admin" element={<Admin />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />
