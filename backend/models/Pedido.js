@@ -5,7 +5,7 @@ const itemPedidoSchema = new mongoose.Schema(
         producto: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "Producto",
-            required: false,
+            required: true,
         },
         nombre: {
             type: String,
@@ -35,7 +35,7 @@ const pedidoSchema = new mongoose.Schema(
         usuario: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "Usuario",
-            required: false,
+            required: true,
         },
         items: {
             type: [itemPedidoSchema],

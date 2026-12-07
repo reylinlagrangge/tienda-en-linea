@@ -55,7 +55,7 @@ La ventana de confirmación existe para evitar compras por error y para dejar cl
 - **El precio lo manda la tienda, no el cliente.** El total se calcula con los precios guardados, así nadie compra a un precio inventado.
 - **Solo el dueño toca el catálogo y los estados.** Un cliente no puede editar productos ni mover pedidos, aunque lo intente.
 - **Todo registro nuevo es cliente.** Nadie se hace dueño registrándose.
-- **El stock no baja al comprar.** Es una decisión: si bajara solo, cualquier persona con una cuenta podría dejar el inventario en cero sin pagar. El dueño ajusta el stock.
+- **El stock se valida y descuenta al comprar.** No se puede pedir más unidades de las disponibles ni productos inexistentes; al confirmar el pedido, el inventario baja automáticamente.
 - **Todo pedido lleva la nota** "Pedido de demostración, sin cobro ni envío real".
 - **El mensaje "Envíos a toda la Rep. DOM"** es solo informativo. No hay costos ni reglas de envío en el sistema.
 
@@ -64,15 +64,13 @@ La ventana de confirmación existe para evitar compras por error y para dejar cl
 - Cobrar (no hay pasarela de pago ni tarjetas).
 - Calcular o gestionar envíos.
 - Avisar por correo o mensaje cuando cambia un pedido.
-- Descontar stock ni impedir pedir más de lo que hay.
 - Recuperar contraseñas.
 
 ## Decisiones que le tocan al dueño
 
-1. **¿Cuándo baja el stock?** Propuesta: que el pedido entre como *Pendiente* y el stock baje cuando el dueño lo confirme. Protege el inventario y deja al dueño decidir qué pedidos son reales.
-2. **¿Cómo se cobra?** Pago contra entrega, transferencia o tarjeta. Cada opción cambia cuándo se confirma un pedido.
-3. **¿Cuánto cuesta el envío?** Un precio fijo o por zona. Hoy no existe.
-4. **¿Cómo se avisa al cliente?** Hoy solo ve el estado si entra a "Mis pedidos".
+1. **¿Cómo se cobra?** Pago contra entrega, transferencia o tarjeta. Cada opción cambia cuándo se confirma un pedido.
+2. **¿Cuánto cuesta el envío?** Un precio fijo o por zona. Hoy no existe.
+3. **¿Cómo se avisa al cliente?** Hoy solo ve el estado si entra a "Mis pedidos".
 
 ## Cuentas de prueba
 

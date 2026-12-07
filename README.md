@@ -112,12 +112,6 @@ Sin token responde `401`; con token pero sin el rol correcto, `403`.
 
 ## Límites conocidos
 
-- **Comprar no descuenta el stock.** Fue una decisión: si bajara solo, cualquiera con una cuenta podría vaciar el inventario sin pagar. El stock lo ajusta el administrador.
-- **No se valida el stock al comprar.** Se puede pedir más de lo que hay.
-- **Un producto borrado sigue en el carrito.** Si ya no existe en la base, el servidor usa el nombre y precio que envió el navegador.
+- **El stock se valida y descuenta al comprar.** Si un producto no existe o no tiene stock suficiente, el servidor rechaza el pedido y no modifica el inventario.
 - **No hay pagos.** Cada pedido lleva la nota "Pedido de demostración, sin cobro ni envío real".
 - **El token dura 1 día.** Después hay que volver a iniciar sesión.
-
-## Siguiente paso natural
-
-Que el pedido entre como `Pendiente` y el stock baje solo cuando el admin lo confirme. Así el dueño decide qué pedidos son reales y el inventario se mantiene protegido.

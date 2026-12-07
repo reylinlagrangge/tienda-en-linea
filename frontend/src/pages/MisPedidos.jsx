@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { peticion } from "../api";
 import { useAuth } from "../context/AuthContext";
+import { useCarrito } from "../context/CarritoContext";
 
 function formatearTotal(monto) {
     return `${Number(monto || 0).toFixed(2).replace(".", ",")} $`;
@@ -17,6 +18,7 @@ function formatearFecha(fechaIso) {
 
 export default function MisPedidos() {
     const { token } = useAuth();
+    const { ultimoPedidoCreado } = useCarrito();
     const [pedidos, setPedidos] = useState([]);
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState("");
@@ -48,7 +50,7 @@ export default function MisPedidos() {
         return () => {
             activo = false;
         };
-    }, [token]);
+    }, [token, ultimoPedidoCreado]);
 
     return (
         <section className="pedidos-seccion">

@@ -12,7 +12,7 @@ const formatearPrecio = (precio) =>
 
 export default function ProductoDetalle() {
   const { id } = useParams()
-  const { abrirCarrito, cantidadDe } = useCarrito()
+  const { abrirCarrito, cantidadDe, ultimoPedidoCreado } = useCarrito()
   const [producto, setProducto] = useState(null)
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
@@ -42,7 +42,7 @@ export default function ProductoDetalle() {
     return () => {
       activo = false
     }
-  }, [id])
+  }, [id, ultimoPedidoCreado])
 
   if (cargando) {
     return <div className="estado-vacio">Cargando detalle del producto...</div>

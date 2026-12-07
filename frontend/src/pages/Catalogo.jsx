@@ -5,11 +5,13 @@ import { iconoDeCategoria } from '../data/categorias'
 import CarruselProductos from '../components/CarruselProductos'
 import TarjetaProducto from '../components/TarjetaProducto'
 import Icono from '../components/Iconos'
+import { useCarrito } from '../context/CarritoContext'
 
 export default function Catalogo() {
   const [params, setParams] = useSearchParams()
   const categoria = params.get('categoria') || ''
   const buscar = params.get('buscar') || ''
+  const { ultimoPedidoCreado } = useCarrito()
 
   const [productos, setProductos] = useState([])
   const [todos, setTodos] = useState([])
@@ -23,7 +25,7 @@ export default function Catalogo() {
       .then((datos) => { if (activo && Array.isArray(datos)) setTodos(datos) })
       .catch(() => {}) // el error principal se muestra en la carga del catálogo
     return () => { activo = false }
-  }, [])
+  }, [ultimoPedidoCreado])
 
   useEffect(() => {
     let activo = true
@@ -50,7 +52,7 @@ export default function Catalogo() {
       activo = false
       clearTimeout(temporizador)
     }
-  }, [buscar, categoria])
+  }, [buscar, categoria, ultimoPedidoCreado])
 
   const verTodo = () => setParams({})
 
