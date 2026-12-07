@@ -2,8 +2,18 @@ const mongoose = require("mongoose");
 const Pedido = require("../models/Pedido");
 const Producto = require("../models/Producto");
 
-// POST /pedidos -> Crea un pedido a partir de los productos enviados desde el carrito
+// Revierte descuentos de stock aplicados si falla un producto posterior o al guardar el pedido
+const revertirStock = async (descontados) => {
+    await Promise.all(
+        descontados.map(({ id, cantidad }) =>
+            Producto.updateOne({ _id: id }, { $inc: { stock: cantidad } })
+        )
+    );
+};
+
+// POST /pedidos -> Valida productos y stock, descuenta inventario y crea el pedido
 const crearPedido = async (req, res) => {
+    const descontados = [];
     try {
         const { items } = req.body;
 
@@ -13,25 +23,63 @@ const crearPedido = async (req, res) => {
             });
         }
 
-        const itemsNormalizados = [];
+        const cantidadesPorProducto = new Map();
         for (const item of items) {
+            const productoId = item.productoId || item._id || item.id;
+            if (!productoId || !mongoose.Types.ObjectId.isValid(productoId)) {
+                return res.status(400).json({ mensaje: "ID de producto inválido." });
+            }
+
             const cantidad = Number(item.cantidad);
             if (!Number.isInteger(cantidad) || cantidad < 1) {
-                return res.status(400).json({ mensaje: "La cantidad de cada producto debe ser al menos 1." });
+                return res.status(400).json({
+                    mensaje: "La cantidad de cada producto debe ser un entero mayor o igual a 1.",
+                });
             }
 
-            const productoId = item.productoId || item._id || item.id;
-            let productoDB = null;
-            if (productoId && mongoose.Types.ObjectId.isValid(productoId)) {
-                productoDB = await Producto.findById(productoId);
+            const clave = String(productoId);
+            cantidadesPorProducto.set(clave, (cantidadesPorProducto.get(clave) || 0) + cantidad);
+        }
+
+        const ids = [...cantidadesPorProducto.keys()];
+        const productosDB = await Producto.find({ _id: { $in: ids } });
+        const mapaProductos = new Map(productosDB.map((p) => [String(p._id), p]));
+
+        for (const [id, cantidad] of cantidadesPorProducto) {
+            const producto = mapaProductos.get(id);
+            if (!producto) {
+                return res.status(404).json({ mensaje: "Uno de los productos del carrito ya no existe." });
+            }
+            if (producto.stock < cantidad) {
+                return res.status(400).json({
+                    mensaje: `Stock insuficiente para "${producto.nombre}". Disponible: ${producto.stock}.`,
+                });
+            }
+        }
+
+        const itemsNormalizados = [];
+        for (const [id, cantidad] of cantidadesPorProducto) {
+            const actualizado = await Producto.findOneAndUpdate(
+                { _id: id, stock: { $gte: cantidad } },
+                { $inc: { stock: -cantidad } },
+                { new: true }
+            );
+
+            if (!actualizado) {
+                await revertirStock(descontados);
+                const producto = mapaProductos.get(id);
+                return res.status(400).json({
+                    mensaje: `Stock insuficiente para "${producto.nombre}".`,
+                });
             }
 
+            descontados.push({ id: actualizado._id, cantidad });
             itemsNormalizados.push({
-                producto: productoDB ? productoDB._id : undefined,
-                nombre: productoDB ? productoDB.nombre : item.nombre || "Producto",
-                precio: productoDB ? productoDB.precio : Math.max(0, Number(item.precio) || 0),
+                producto: actualizado._id,
+                nombre: actualizado.nombre,
+                precio: actualizado.precio,
                 cantidad,
-                imagen: productoDB ? productoDB.imagen : item.imagen || "",
+                imagen: actualizado.imagen,
             });
         }
 
@@ -50,6 +98,9 @@ const crearPedido = async (req, res) => {
         const pedidoGuardado = await nuevoPedido.save();
         return res.status(201).json(pedidoGuardado);
     } catch (error) {
+        if (descontados.length > 0) {
+            await revertirStock(descontados).catch(() => {});
+        }
         return res.status(500).json({
             mensaje: "Error al registrar el pedido en la base de datos.",
             error: error.message,
