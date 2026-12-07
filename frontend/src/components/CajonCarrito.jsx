@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCarrito } from "../context/CarritoContext";
 import { useAuth } from "../context/AuthContext";
@@ -22,9 +22,12 @@ export default function CajonCarrito() {
         eliminarDelCarrito,
         vaciarCarrito,
         realizarPedido,
+        ultimoPedidoCreado,
     } = useCarrito();
     const { estaLogueado } = useAuth();
     const navigate = useNavigate();
+    const [confirmando, setConfirmando] = useState(false);
+    const [compraExitosa, setCompraExitosa] = useState(false);
 
     useEffect(() => {
         if (!carritoAbierto) return;
@@ -35,7 +38,18 @@ export default function CajonCarrito() {
         return () => window.removeEventListener("keydown", alPresionarTecla);
     }, [carritoAbierto, cerrarCarrito]);
 
-    if (!carritoAbierto) return null;
+    // Escape también cierra la ventana de confirmación
+    useEffect(() => {
+        if (!confirmando) return;
+        const alPresionarTecla = (e) => {
+            if (e.key === "Escape" && !enviandoPedido) setConfirmando(false);
+        };
+        window.addEventListener("keydown", alPresionarTecla);
+        return () => window.removeEventListener("keydown", alPresionarTecla);
+    }, [confirmando, enviandoPedido]);
+
+    // Tras comprar, el carrito se cierra pero la ventana de "compra exitosa" sigue visible
+    if (!carritoAbierto && !compraExitosa) return null;
 
     const carritoVacio = items.length === 0;
 
@@ -45,10 +59,72 @@ export default function CajonCarrito() {
             navigate("/login");
             return;
         }
-        realizarPedido();
+        setConfirmando(true);
     };
 
+    const confirmarCompra = async () => {
+        const pedido = await realizarPedido();
+        setConfirmando(false);
+        if (pedido) setCompraExitosa(true);
+    };
+
+    const cerrarExito = () => setCompraExitosa(false);
+
+    const irAMisPedidos = () => {
+        setCompraExitosa(false);
+        navigate("/mis-pedidos");
+    };
+
+    const modalExito = compraExitosa && (
+        <div className="modal-fondo" role="dialog" aria-modal="true" aria-label="Compra confirmada">
+            <div className="modal modal-chico modal-compra">
+                <div className="modal-compra-icono exito"><Icono nombre="check" size={26} /></div>
+                <h2>¡Compra confirmada!</h2>
+                <p className="modal-texto">
+                    Tu pedido fue registrado y está pendiente de revisión por la tienda.
+                    {ultimoPedidoCreado ? ` Total: ${formatearTotal(ultimoPedidoCreado.total)}.` : ""}
+                </p>
+                <div className="modal-acciones">
+                    <button type="button" className="btn btn-claro" onClick={cerrarExito}>Seguir comprando</button>
+                    <button type="button" className="btn" onClick={irAMisPedidos}>Ver mis pedidos</button>
+                </div>
+            </div>
+        </div>
+    );
+
+    if (!carritoAbierto) return modalExito;
+
+    const modalConfirmar = confirmando && (
+        <div
+            className="modal-fondo"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Confirmar compra"
+            onClick={(e) => {
+                if (e.target === e.currentTarget && !enviandoPedido) setConfirmando(false);
+            }}
+        >
+            <div className="modal modal-chico modal-compra">
+                <div className="modal-compra-icono"><Icono nombre="carrito" size={24} /></div>
+                <h2>¿Deseas confirmar la compra?</h2>
+                <p className="modal-texto">
+                    Vas a comprar {totalCantidad} {totalCantidad === 1 ? "producto" : "productos"} por un total de{" "}
+                    <strong>{formatearTotal(totalMonto)}</strong>. Es una compra de demostración, sin cobro ni envío real.
+                </p>
+                <div className="modal-acciones">
+                    <button type="button" className="btn btn-claro" onClick={() => setConfirmando(false)} disabled={enviandoPedido}>
+                        Cancelar
+                    </button>
+                    <button type="button" className="btn" onClick={confirmarCompra} disabled={enviandoPedido}>
+                        {enviandoPedido ? "Procesando..." : "Confirmar compra"}
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+
     return (
+        <>
         <div
             className="carrito-overlay"
             role="dialog"
@@ -163,5 +239,8 @@ export default function CajonCarrito() {
                 </div>
             </aside>
         </div>
+        {modalConfirmar}
+        {modalExito}
+        </>
     );
 }
