@@ -2,7 +2,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useCarrito } from '../context/CarritoContext'
 import BotonTema from './BotonTema'
-import BarraEnvio from './BarraEnvio'
+import BarraBusqueda from './BarraBusqueda'
 import CarruselCategorias from './CarruselCategorias'
 import Icono from './Iconos'
 
@@ -19,19 +19,22 @@ export default function Navbar() {
 
   return (
     <header className="cabezal">
-      <BarraEnvio />
-
       <div className="navbar">
         <div className="navbar-interior">
           <Link to="/" className="logo">stackshop<span>.</span></Link>
 
+          {!pathname.startsWith('/admin') ? <BarraBusqueda /> : <span className="navbar-relleno" />}
+
           <nav className="navbar-links">
-            <NavLink to="/" end>Catálogo</NavLink>
             {estaLogueado && !esAdmin && <NavLink to="/mis-pedidos">Mis pedidos</NavLink>}
             {esAdmin && <NavLink to="/admin">Panel admin</NavLink>}
           </nav>
 
           <div className="navbar-sesion">
+            <span className="envio-nav">
+              <Icono nombre="ubicacion" size={16} />
+              <span>Envíos a toda la <strong>Rep. DOM</strong></span>
+            </span>
             <BotonTema />
             {!esAdmin && (
               <button type="button" className="btn-carrito" onClick={abrirCarrito}

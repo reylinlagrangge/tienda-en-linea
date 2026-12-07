@@ -48,8 +48,8 @@ export default function CarruselCategorias() {
 
         <ul className="carrusel-pista" ref={pista} onScroll={medir}>
           <li>
-            <button type="button" className="chip-cat" aria-current={!activa} onClick={() => elegir('')}>
-              <Icono nombre="todo" /> Todo
+            <button type="button" className="chip-cat" aria-current={!activa && !params.get('buscar')} onClick={() => elegir('')}>
+              <Icono nombre="todo" /> Todos
             </button>
           </li>
           {CATEGORIAS.map((c) => (
